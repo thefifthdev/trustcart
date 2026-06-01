@@ -1,0 +1,35 @@
+// TrustCart off-chain metadata indexer.
+//
+// The contract stores only a short `metadata` pointer (this record's id) and the
+// authoritative escrow state. Human-readable text (titles, descriptions, item
+// details) lives here, keyed back to the on-chain listing id.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model ListingMeta {
+  /// Record id; this value is what the contract's `metadata` pointer holds.
+  id          String   @id @default(cuid())
+  /// On-chain listing id, linked after the create transaction confirms.
+  listingId   Int?     @unique
+  title       String
+  description String
+  category    String   @default("")
+  /// Comma-separated tags.
+  tags        String   @default("")
+  /// Price in the token's smallest unit, stored as a string (i128-safe).
+  price       String
+  tokenSymbol String   @default("XLM")
+  /// Unix-seconds delivery deadline; 0 = none.
+  deadline    Int      @default(0)
+  /// Optional image/preview URL.
+  imageUrl    String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
